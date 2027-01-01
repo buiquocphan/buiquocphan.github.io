@@ -11,6 +11,8 @@ window.CAU_HINH = {
   email: 'buiquocphan.cntt@gmail.com',
   tammi: '0964877555',      // Tammi ID
   linkTammi: 'https://api.tammi.vn/user/qr/h9rTt_Z4oyqN',  // link trong mã QR, dùng cho nút Mở Tammi
+  caiIphone: 'https://apps.apple.com/vn/app/viettel-tammi/id6749427319',   // trang cài Tammi chính thức
+  caiAndroid: 'https://play.google.com/store/apps/details?id=com.viettel.appviettel',
   qrTammi: 'qr-tammi.png',  // ảnh mã QR Tammi, đặt cùng thư mục
   // Mục Giới thiệu: mỗi dòng là một đoạn
   gioiThieu: [
