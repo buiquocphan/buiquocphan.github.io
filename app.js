@@ -5,6 +5,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 const so = C.hotline.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3'), tel = 'tel:' + C.hotline;
 // Link Tammi chỉ mở được khi máy đã cài ứng dụng, chưa cài thì ra trang lỗi 404. Vì vậy nút Tammi mở khung có QR và link cài đặt.
 // Android: link intent tự chuyển sang Google Play khi chưa cài. iPhone không có cách tự chuyển.
+// Đuôi ?v=số chỉ để ứng dụng chat tải lại ảnh xem trước, mở trang thì bỏ đi cho gọn
+if (/^\?v=\d+$/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
 const UA = navigator.userAgent, AND = /Android/i.test(UA), IOS = /iPhone|iPad|iPod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
 const moTammi = AND && !/; wv\)/.test(UA) ? C.linkTammi.replace(/^https/, 'intent') + `#Intent;scheme=https;package=com.viettel.appviettel;S.browser_fallback_url=${encodeURIComponent(C.caiAndroid)};end` : C.linkTammi;
 const TAM = `data-mo aria-haspopup="dialog" href="${esc(C.linkTammi)}"`, NG = 'target="_blank" rel="noopener"';
