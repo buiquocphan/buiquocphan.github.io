@@ -1,4 +1,4 @@
-# Bùi Quốc Phấn – Giải pháp số Viettel tại Can Lộc
+# Bùi Quốc Phấn – Giải pháp số Viettel tại Hà Tĩnh
 
 Trang tĩnh, mở `index.html` là chạy. Địa chỉ: https://buiquocphan.github.io
 
