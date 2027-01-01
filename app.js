@@ -71,7 +71,6 @@ const TRANG = {
  'video': () => dau('Video hướng dẫn', 'Video giới thiệu, hướng dẫn sử dụng sản phẩm Viettel trên YouTube.') + `<section><div class="w">${video()}</div></section>` + lienHe,
  'gioi-thieu': () => dau('Giới thiệu', `${C.ten}, ${C.donVi}.`) + `<section>${gioiThieu}</section>` + muc('Cách làm việc', `<ol class="buoc">${[['Nghe nhu cầu', 'Anh chị cho biết cần làm gì, lắp ở đâu, ngân sách khoảng bao nhiêu.'], ['Chọn gói', 'Tôi gợi ý gói vừa đủ dùng và báo giá theo bảng giá Viettel.'], ['Ký và lắp đặt', 'Ký hợp đồng, thanh toán qua kênh chính thức của Viettel.'], ['Hỗ trợ khi dùng', 'Cần hỏi thêm, anh chị gọi hoặc nhắn Tammi cho tôi.']].map(([t, x]) => `<li><h3>${t}</h3><p>${x}</p></li>`).join('')}</ol>`, null, 1) + lienHe,
  'lien-he': () => dau('Liên hệ', `Gọi điện, nhắn Tammi hoặc để lại nhu cầu cho ${C.ten}.`) + `<section><div class="w"><div class="lh"><div>${form()}</div>${khungTam}</div></div></section>`,
- 'chinh-sach': () => dau('Chính sách sản phẩm', 'Mục nội bộ, cần mật khẩu để xem.') + `<section><div class="w" id="cs">${veNB()}</div></section>`,
  'khach-hang': () => dau('Tìm kiếm khách hàng', 'Mục nội bộ, cần mật khẩu để xem.') + `<section><div class="w" id="cs">${veNB()}</div></section>`,
  'dang-ky': id => dau('Đăng ký tư vấn', 'Điền nhu cầu, trang soạn sẵn tin nhắn để anh chị gửi qua Tammi.') + `<section><div class="w"><div class="lh"><div>${form(id)}</div>${khungTam}</div></div></section>`
 };
@@ -146,20 +145,16 @@ M.addEventListener('click', async e => {
  else if (b.dataset.toi) $(b.dataset.toi).scrollIntoView();
  else if (b.dataset.chep) b.textContent = await saoChep(b.dataset.chep) ? 'Đã sao chép' : b.dataset.chep;
 });
-M.addEventListener('input', e => { if (e.target.id === 'cs-loc') $('cs-ds').innerHTML = dsCS(e.target.value); if (e.target.id === 'loc') loc(); const k = e.target.id?.match(/^yc-(ten|sdt|email|dc|tinh|xa|la|viec|gio)$/)?.[1]; if (k) nhap[k] = e.target.value;
+M.addEventListener('input', e => { if (e.target.id === 'loc') loc(); const k = e.target.id?.match(/^yc-(ten|sdt|email|dc|tinh|xa|la|viec|gio)$/)?.[1]; if (k) nhap[k] = e.target.value;
  if (k === 'tinh') { nhap.xa = ''; $('yc-xa').innerHTML = dsXa(nhap.tinh) }
  if (e.target.id === 'yc-nc') $('yc-goi').innerHTML = dsGoi(sp(e.target.value), -1);
 });
 // Có linkGui: gửi về mail qua Google Apps Script. Không có: soạn tin để khách dán vào Tammi.
 let maGui = { nd: '', ma: '' };
 const b64 = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_');
-// Chính sách sản phẩm: nội dung mã hóa trong chinh-sach.js, mật khẩu đúng mới giải mã được. Tải lại trang là khóa lại.
+// Mật khẩu mục nội bộ: khoa.js chứa một mẩu mã hóa, mật khẩu đúng mới giải được. Tải lại trang là khóa lại.
 let moCS = null;
-// Mỗi sản phẩm nằm ở nhóm chính của nó, không lặp lại
-const dsCS = q => NHOM.map(n => { const ds = SP.filter(s => s.nhom[0] === n[0] && bo(s.ten).includes(bo(q.trim())));
- return ds.length ? `<h2 class="csn">${esc(n[1])}</h2>${ds.map(s => { const nd = moCS.sp[s.id] || []; return `<details class="csm"><summary><span>${esc(s.ten)}</span>${nd.length ? '' : '<small>Chưa có nội dung</small>'}</summary>${nd.map(x => Array.isArray(x) ? `<h3>${esc(x[0])}</h3><p>${esc(x[1])}</p>` : `<p>${esc(x)}</p>`).join('') || '<p>Chính sách của sản phẩm này chưa được cập nhật.</p>'}<p><a href="#/san-pham/${s.id}">Xem giá và thông tin sản phẩm</a></p></details>` }).join('')}` : '' }).join('') || '<p>Không có sản phẩm nào khớp.</p>';
-const veCS = () => `<div class="csd"><p>Cập nhật ${esc(moCS.ngay)}</p><button class="nut vien" id="cs-khoa">Khóa lại</button></div><label class="csl">Tìm sản phẩm<input id="cs-loc" type="search" autocomplete="off" placeholder="Ví dụ: hóa đơn, camera"></label><div id="cs-ds">${dsCS('')}</div>`;
-const veNB = () => !moCS ? `<form id="cs-f" class="csf"><label>Mật khẩu<input id="cs-mk" type="password" autocomplete="current-password" required></label><button class="nut">Mở</button><p id="cs-kq" role="alert"></p></form>` : /^#\/khach-hang/.test(location.hash) ? veKH() : veCS();
+const veNB = () => !moCS ? `<form id="cs-f" class="csf"><label>Mật khẩu<input id="cs-mk" type="password" autocomplete="current-password" required></label><button class="nut">Mở</button><p id="cs-kq" role="alert"></p></form>` : veKH();
 // Tìm kiếm khách hàng: nút tìm bài đăng công khai, và sổ khách lưu ngay trên máy đang dùng (không gửi đi đâu)
 const KHO = 'so-khach-v1', TT = ['Mới', 'Đã liên hệ', 'Hẹn lắp', 'Đã lắp', 'Không có nhu cầu'], NGUON = ['Facebook', 'Zalo', 'Tammi', 'TikTok', 'Website', 'Người quen giới thiệu', 'Khác'];
 const TIM = ['lắp wifi', 'lắp mạng', 'lắp mạng Viettel', 'cần lắp internet', 'wifi yếu', 'lắp camera'];
@@ -196,7 +191,7 @@ M.addEventListener('submit', e => { if (e.target.id !== 'kh-f') return; e.preven
  const d = docKH(), cu = sdt && d.find(k => k.sdt === sdt); if (cu) return kq.textContent = `Số này đã có trong sổ: ${cu.ten}.`;
  if (!ghiKH([{ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ten: v('ten'), sdt, ng: v('ng'), kv: v('o'), link: v('link'), nc: v('nc'), gc: v('gc'), tt: TT[0], ngay: new Date().toLocaleDateString('vi-VN') }, ...d])) return kq.textContent = 'Máy không cho lưu. Tắt chế độ duyệt riêng tư rồi thử lại.';
  e.target.reset(); kq.textContent = ''; $('kh-them').open = false; $('kh-loc').value = ''; $('kh-tt').value = ''; $('kh-ds').innerHTML = dsKH() });
-const giaiMa = async mk => { const K = window.CHINH_SACH, tu = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), S = crypto.subtle;
+const giaiMa = async mk => { const K = window.KHOA, tu = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), S = crypto.subtle;
  const k = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: tu(K.salt), iterations: K.n }, await S.importKey('raw', new TextEncoder().encode(mk), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
  return S.decrypt({ name: 'AES-GCM', iv: tu(K.iv) }, k, tu(K.du)).then(r => JSON.parse(new TextDecoder().decode(r)), () => null) };
 M.addEventListener('submit', async e => {
