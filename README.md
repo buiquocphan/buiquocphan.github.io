@@ -6,5 +6,6 @@ Trang tĩnh, mở `index.html` là chạy. Địa chỉ: https://buiquocphan.git
 - `du-lieu.js`, `mo-ta.js`: danh mục và nội dung sản phẩm.
 - `gia.js`: giá từ shop.viettel.vn. Cập nhật bằng `node cap-nhat-gia.mjs`.
 - `gui-mail.gs`, `HUONG-DAN-MAIL.md`: nhận đăng ký qua Gmail.
+- `sp/`: link chia sẻ của từng sản phẩm, kèm ảnh xem trước. Tạo lại bằng `node tao-chia-se.mjs` (cần Playwright) khi thêm, đổi sản phẩm.
 
 Đây không phải website chính thức của Viettel.

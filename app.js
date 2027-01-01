@@ -73,7 +73,7 @@ function chiTiet(id) {
  const s = sp(id); if (!s) return null;
  const tab = s.bao ? [] : [...new Set(s.goi.map(g => g.tab))];
  const lq = SP.filter(x => x !== s && x.nhom.includes(s.nhom[0])).slice(0, 4);
- return `<section class="ctd"><div class="w"><p class="bc"><a href="#/">Trang chủ</a> / <a href="#/san-pham">Sản phẩm</a> / ${esc(s.ten)}</p><div class="ct2">${anhSP(s)}<div><p class="ai">${nhom(s.nhom[0])[1]}</p><h1>${esc(s.ten)}</h1><p>${esc(s.mo)}</p><div class="hg">${giaThe(s)}</div><div class="hang"><a class="nut" href="#/dang-ky/${id}">Đăng ký</a>${s.bao ? `<a class="nut vien" ${TAM}>Nhắn Tammi</a>` : '<button class="nut vien" data-toi="bang-gia">Xem bảng giá</button>'}</div></div></div></div></section>`
+ return `<section class="ctd"><div class="w"><p class="bc"><a href="#/">Trang chủ</a> / <a href="#/san-pham">Sản phẩm</a> / ${esc(s.ten)}</p><div class="ct2">${anhSP(s)}<div><p class="ai">${nhom(s.nhom[0])[1]}</p><h1>${esc(s.ten)}</h1><p>${esc(s.mo)}</p><div class="hg">${giaThe(s)}</div><div class="hang"><a class="nut" href="#/dang-ky/${id}">Đăng ký</a>${s.bao ? `<a class="nut vien" ${TAM}>Nhắn Tammi</a>` : '<button class="nut vien" data-toi="bang-gia">Xem bảng giá</button>'}<button class="nut vien" data-chep="${esc(C.trang)}sp/${id}/">Chép link chia sẻ</button></div></div></div></div></section>`
  + (s.bao ? '' : `<section id="bang-gia"><div class="w"><h2 class="giua">Bảng giá ${esc(s.ten)}</h2><p class="giua mt">${s.nguon ? `Giá niêm yết trên ${s.nguon}, đọc ngày 17/12/2026, ${s.vat}. Xác nhận lại khi báo giá.` : `Giá ${s.vat}, lấy từ shop.viettel.vn ngày ${ngay}.`}${s.can ? ' ' + esc(s.can) : ''}</p>${tab.length > 1 ? `<div class="tab gi" role="group" aria-label="Nhóm gói" id="tab-g">${tab.map((t, i) => `<button aria-pressed="${!i}" data-i="${i}">${esc(t)}</button>`).join('')}</div>` : ''}<ul class="goi4" id="goi4"></ul></div></section>`)
  + `<section class="xam"><div class="w tl"><div><h2>Tính năng</h2><ul class="y">${s.tn.map(x => `<li>${bt('tich')}${esc(x)}</li>`).join('')}</ul></div><div><h2>Lợi ích</h2><p class="gq"><b>Giải quyết:</b> ${esc(s.gq)}</p><ul class="y">${s.li.map(x => `<li>${bt('tich')}${esc(x)}</li>`).join('')}</ul></div><div><h2>Phù hợp với</h2><ul class="hop">${s.hop.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div></section>`
  + muc('Sản phẩm cùng nhóm', luoi(lq)) + lienHe;
@@ -133,7 +133,7 @@ M.addEventListener('click', async e => {
  if (b.parentElement.id === 'loc-n') { chon(); loc() }
  else if (b.parentElement.id === 'tab-g') { chon(); const s = sp(location.hash.split('/')[2]); veGoi(s, [...new Set(s.goi.map(g => g.tab))][b.dataset.i]) }
  else if (b.dataset.toi) $(b.dataset.toi).scrollIntoView();
- else if (b.dataset.chep) b.textContent = await saoChep(b.dataset.chep) ? 'Đã sao chép' : 'Hãy chép tay ở trên';
+ else if (b.dataset.chep) b.textContent = await saoChep(b.dataset.chep) ? 'Đã sao chép' : b.dataset.chep;
 });
 M.addEventListener('input', e => { if (e.target.id === 'loc') loc(); const k = e.target.id?.match(/^yc-(ten|sdt|email|dc|tinh|xa|la|viec|gio)$/)?.[1]; if (k) nhap[k] = e.target.value;
  if (k === 'tinh') { nhap.xa = ''; $('yc-xa').innerHTML = dsXa(nhap.tinh) }

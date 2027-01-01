@@ -1,5 +1,6 @@
 // Sửa thông tin liên hệ ở đây.
 window.CAU_HINH = {
+  trang: 'https://buiquocphan.github.io/', // địa chỉ trang, dùng cho link chia sẻ
   linkGui: '',                   // link Google Apps Script (kết thúc bằng /exec) để nhận đăng ký qua mail. Xem HUONG-DAN-MAIL.md
   ten: 'Bùi Quốc Phấn',
   vaiTro: 'Quản lý kinh doanh',
