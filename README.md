@@ -1,0 +1,10 @@
+# Trang giới thiệu sản phẩm Viettel, Can Lộc
+
+Trang tĩnh, mở `index.html` là chạy. Địa chỉ: https://buiquocphan.github.io
+
+- `cau-hinh.js`: tên, số điện thoại, email, Tammi, link nhận đăng ký qua mail.
+- `du-lieu.js`, `mo-ta.js`: danh mục và nội dung sản phẩm.
+- `gia.js`: giá từ shop.viettel.vn. Cập nhật bằng `node cap-nhat-gia.mjs`.
+- `gui-mail.gs`, `HUONG-DAN-MAIL.md`: nhận đăng ký qua Gmail.
+
+Đây không phải website chính thức của Viettel.
