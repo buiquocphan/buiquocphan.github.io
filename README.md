@@ -1,4 +1,4 @@
-# Trang giới thiệu sản phẩm Viettel, Can Lộc
+# Bùi Quốc Phấn – Giải pháp số Viettel tại Can Lộc
 
 Trang tĩnh, mở `index.html` là chạy. Địa chỉ: https://buiquocphan.github.io
 
