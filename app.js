@@ -71,7 +71,8 @@ const TRANG = {
  'video': () => dau('Video hướng dẫn', 'Video giới thiệu, hướng dẫn sử dụng sản phẩm Viettel trên YouTube.') + `<section><div class="w">${video()}</div></section>` + lienHe,
  'gioi-thieu': () => dau('Giới thiệu', `${C.ten}, ${C.donVi}.`) + `<section>${gioiThieu}</section>` + muc('Cách làm việc', `<ol class="buoc">${[['Nghe nhu cầu', 'Anh chị cho biết cần làm gì, lắp ở đâu, ngân sách khoảng bao nhiêu.'], ['Chọn gói', 'Tôi gợi ý gói vừa đủ dùng và báo giá theo bảng giá Viettel.'], ['Ký và lắp đặt', 'Ký hợp đồng, thanh toán qua kênh chính thức của Viettel.'], ['Hỗ trợ khi dùng', 'Cần hỏi thêm, anh chị gọi hoặc nhắn Tammi cho tôi.']].map(([t, x]) => `<li><h3>${t}</h3><p>${x}</p></li>`).join('')}</ol>`, null, 1) + lienHe,
  'lien-he': () => dau('Liên hệ', `Gọi điện, nhắn Tammi hoặc để lại nhu cầu cho ${C.ten}.`) + `<section><div class="w"><div class="lh"><div>${form()}</div>${khungTam}</div></div></section>`,
- 'chinh-sach': () => dau('Chính sách sản phẩm', 'Mục nội bộ, cần mật khẩu để xem.') + `<section><div class="w" id="cs">${veCS()}</div></section>`,
+ 'chinh-sach': () => dau('Chính sách sản phẩm', 'Mục nội bộ, cần mật khẩu để xem.') + `<section><div class="w" id="cs">${veNB()}</div></section>`,
+ 'khach-hang': () => dau('Tìm kiếm khách hàng', 'Mục nội bộ, cần mật khẩu để xem.') + `<section><div class="w" id="cs">${veNB()}</div></section>`,
  'dang-ky': id => dau('Đăng ký tư vấn', 'Điền nhu cầu, trang soạn sẵn tin nhắn để anh chị gửi qua Tammi.') + `<section><div class="w"><div class="lh"><div>${form(id)}</div>${khungTam}</div></div></section>`
 };
 const ngay = G.ngay.split('-').reverse().join('/');
@@ -141,7 +142,7 @@ M.addEventListener('click', async e => {
  const chon = () => b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
  if (b.parentElement.id === 'loc-n') { chon(); loc() }
  else if (b.parentElement.id === 'tab-g') { chon(); const s = sp(location.hash.split('/')[2]); veGoi(s, [...new Set(s.goi.map(g => g.tab))][b.dataset.i]) }
- else if (b.id === 'cs-khoa') { moCS = null; $('cs').innerHTML = veCS() }
+ else if (b.id === 'cs-khoa') { moCS = null; $('cs').innerHTML = veNB() }
  else if (b.dataset.toi) $(b.dataset.toi).scrollIntoView();
  else if (b.dataset.chep) b.textContent = await saoChep(b.dataset.chep) ? 'Đã sao chép' : b.dataset.chep;
 });
@@ -157,8 +158,44 @@ let moCS = null;
 // Mỗi sản phẩm nằm ở nhóm chính của nó, không lặp lại
 const dsCS = q => NHOM.map(n => { const ds = SP.filter(s => s.nhom[0] === n[0] && bo(s.ten).includes(bo(q.trim())));
  return ds.length ? `<h2 class="csn">${esc(n[1])}</h2>${ds.map(s => { const nd = moCS.sp[s.id] || []; return `<details class="csm"><summary><span>${esc(s.ten)}</span>${nd.length ? '' : '<small>Chưa có nội dung</small>'}</summary>${nd.map(x => Array.isArray(x) ? `<h3>${esc(x[0])}</h3><p>${esc(x[1])}</p>` : `<p>${esc(x)}</p>`).join('') || '<p>Chính sách của sản phẩm này chưa được cập nhật.</p>'}<p><a href="#/san-pham/${s.id}">Xem giá và thông tin sản phẩm</a></p></details>` }).join('')}` : '' }).join('') || '<p>Không có sản phẩm nào khớp.</p>';
-const veCS = () => moCS ? `<div class="csd"><p>Cập nhật ${esc(moCS.ngay)}</p><button class="nut vien" id="cs-khoa">Khóa lại</button></div><label class="csl">Tìm sản phẩm<input id="cs-loc" type="search" autocomplete="off" placeholder="Ví dụ: hóa đơn, camera"></label><div id="cs-ds">${dsCS('')}</div>`
- : `<form id="cs-f" class="csf"><label>Mật khẩu<input id="cs-mk" type="password" autocomplete="current-password" required></label><button class="nut">Mở</button><p id="cs-kq" role="alert"></p></form>`;
+const veCS = () => `<div class="csd"><p>Cập nhật ${esc(moCS.ngay)}</p><button class="nut vien" id="cs-khoa">Khóa lại</button></div><label class="csl">Tìm sản phẩm<input id="cs-loc" type="search" autocomplete="off" placeholder="Ví dụ: hóa đơn, camera"></label><div id="cs-ds">${dsCS('')}</div>`;
+const veNB = () => !moCS ? `<form id="cs-f" class="csf"><label>Mật khẩu<input id="cs-mk" type="password" autocomplete="current-password" required></label><button class="nut">Mở</button><p id="cs-kq" role="alert"></p></form>` : /^#\/khach-hang/.test(location.hash) ? veKH() : veCS();
+// Tìm kiếm khách hàng: nút tìm bài đăng công khai, và sổ khách lưu ngay trên máy đang dùng (không gửi đi đâu)
+const KHO = 'so-khach-v1', TT = ['Mới', 'Đã liên hệ', 'Hẹn lắp', 'Đã lắp', 'Không có nhu cầu'], NGUON = ['Facebook', 'Zalo', 'Tammi', 'TikTok', 'Website', 'Người quen giới thiệu', 'Khác'];
+const TIM = ['lắp wifi', 'lắp mạng', 'lắp mạng Viettel', 'cần lắp internet', 'wifi yếu', 'lắp camera'];
+const docKH = () => { try { const d = JSON.parse(localStorage.getItem(KHO)); return Array.isArray(d) ? d : [] } catch { return [] } };
+const ghiKH = d => { try { localStorage.setItem(KHO, JSON.stringify(d)); return true } catch { return false } };
+const timKH = { tu: TIM[0], kv: 'Hà Tĩnh' };
+const nutTim = () => { const q = encodeURIComponent(`${timKH.tu} ${timKH.kv}`.trim()), g = encodeURIComponent(`"${timKH.tu}" ${timKH.kv}`.trim());
+ return [['Bài viết Facebook', 'https://www.facebook.com/search/posts/?q=' + q], ['Nhóm Facebook', 'https://www.facebook.com/search/groups/?q=' + encodeURIComponent(timKH.kv)], ['Google, tuần này', `https://www.google.com/search?q=${g}&tbs=qdr:w`], ['TikTok', 'https://www.tiktok.com/search?q=' + q]].map(([t, h], i) => `<a class="nut${i ? ' vien' : ''}" ${NG} href="${esc(h)}">${t}</a>`).join('') };
+const mauTin = () => `Chào anh chị, em là ${C.ten}, ${C.donVi}. Em thấy anh chị đang hỏi lắp mạng. Gói WiFi tại Hà Tĩnh từ ${d(sp('internet').goi[0].gia)}/tháng, bảng giá ở ${C.trang}sp/internet/. Anh chị cần tư vấn thì nhắn em hoặc gọi ${so} nhé.`;
+const dsKH = () => { const q = bo(($('kh-loc')?.value || '').trim()), t = $('kh-tt')?.value || '', d = docKH(), l = d.filter(k => (!t || k.tt === t) && bo([k.ten, k.sdt, k.kv, k.nc, k.ng, k.gc].join(' ')).includes(q));
+ return !d.length ? '<p>Chưa có khách nào. Tìm thấy người có nhu cầu thì bấm “Thêm khách” để lưu lại.</p>' : `<p class="nho">${l.length} trên ${d.length} khách</p>` + l.map(k => `<article class="khs" data-id="${esc(k.id)}"><div><b>${esc(k.ten)}</b><small>${esc([k.ng, k.kv, k.ngay].filter(Boolean).join(' · '))}</small></div>${k.nc ? `<p>${esc(k.nc)}</p>` : ''}${k.gc ? `<p class="nho">${esc(k.gc)}</p>` : ''}<div class="hang">${k.sdt ? `<a class="nut" href="tel:${esc(k.sdt)}">Gọi ${esc(k.sdt)}</a>` : ''}${/^https?:\/\//.test(k.link || '') ? `<a class="nut vien" ${NG} href="${esc(k.link)}">Mở bài viết</a>` : ''}<select aria-label="Trạng thái của ${esc(k.ten)}">${TT.map(x => `<option${x === k.tt ? ' selected' : ''}>${x}</option>`).join('')}</select><button class="nut vien" data-xoa>Xóa</button></div></article>`).join('') };
+const ch = (ds, x) => ds.map(o => `<option${o === x ? ' selected' : ''}>${o}</option>`).join('');
+const veKH = () => `<div class="csd"><h2>Tìm người cần lắp mạng</h2><button class="nut vien" id="cs-khoa">Khóa lại</button></div>
+<div class="khk"><div class="khl"><label>Từ khóa<select id="kh-tu">${ch(TIM, timKH.tu)}</select></label><label>Khu vực<input id="kh-kv" value="${esc(timKH.kv)}" autocomplete="off" placeholder="Ví dụ: Can Lộc"></label></div><div class="hang" id="kh-nut">${nutTim()}</div><p class="nho">Kết quả mở trong tài khoản của anh, chỉ gồm bài anh được phép xem. Zalo không có tìm kiếm bài đăng công khai, nên với nhóm Zalo anh xem trong ứng dụng rồi lưu khách vào sổ dưới đây.</p><div class="hang"><button class="nut vien" id="kh-mau">Chép tin nhắn mẫu</button></div></div>
+<h2 class="csn">Sổ khách hàng</h2>
+<details class="csm" id="kh-them"><summary><span>Thêm khách</span></summary><form id="kh-f" novalidate><label>Tên khách<input id="kh-ten" autocomplete="off"></label><label>Số điện thoại<input id="kh-sdt" type="tel" autocomplete="off"></label><label>Nguồn<select id="kh-ng">${ch(NGUON)}</select></label><label>Khu vực<input id="kh-o" autocomplete="off"></label><label class="ca">Link bài viết hoặc trang cá nhân<input id="kh-link" type="url" autocomplete="off"></label><label class="ca">Nhu cầu<input id="kh-nc" autocomplete="off" placeholder="Ví dụ: nhà 2 tầng, cần WiFi mạnh"></label><label class="ca">Ghi chú<input id="kh-gc" autocomplete="off"></label><button class="nut">Lưu khách</button><p id="kh-kq" role="alert"></p></form></details>
+<div class="khl"><label>Tìm trong sổ<input id="kh-loc" type="search" autocomplete="off" placeholder="Tên, số điện thoại, khu vực"></label><label>Trạng thái<select id="kh-tt"><option value="">Tất cả</option>${ch(TT)}</select></label></div>
+<div id="kh-ds">${dsKH()}</div>
+<div class="khk"><b>Sao lưu</b><p class="nho">Sổ chỉ nằm trên máy này. Xóa dữ liệu trình duyệt, hoặc lâu không mở trang trên iPhone, có thể mất sổ. Anh nên sao lưu mỗi tuần.</p><div class="hang"><button class="nut vien" id="kh-sl">Tải bản sao lưu</button><label class="nut vien">Khôi phục<input id="kh-kp" type="file" accept=".json,application/json"></label></div><p id="kh-tb" role="status"></p></div>`;
+M.addEventListener('input', e => { const i = e.target.id; if (i === 'kh-tu' || i === 'kh-kv') { timKH[i.slice(3)] = e.target.value; $('kh-nut').innerHTML = nutTim() } else if (i === 'kh-loc' || i === 'kh-tt') $('kh-ds').innerHTML = dsKH() });
+M.addEventListener('change', async e => { const o = e.target, id = o.closest('.khs')?.dataset.id;
+ if (id) { ghiKH(docKH().map(k => k.id === id ? { ...k, tt: o.value } : k)); if ($('kh-tt').value) $('kh-ds').innerHTML = dsKH() }
+ if (o.id !== 'kh-kp' || !o.files[0]) return;
+ try { const v = JSON.parse(await o.files[0].text()); if (!Array.isArray(v)) throw 0; const d = docKH(), co = new Set(d.map(k => k.id)), chu = x => typeof x === 'string' ? x.slice(0, 500) : '';
+  const moi = v.filter(k => k && typeof k.id === 'string' && !co.has(k.id) && chu(k.ten)).map(k => ({ ...Object.fromEntries(['id', 'ten', 'sdt', 'ng', 'kv', 'link', 'nc', 'gc', 'ngay'].map(x => [x, chu(k[x])])), tt: TT.includes(k.tt) ? k.tt : TT[0] }));
+  $('kh-tb').textContent = ghiKH([...moi, ...d]) ? `Đã thêm lại ${moi.length} khách.` : 'Máy không cho lưu dữ liệu.'; $('kh-ds').innerHTML = dsKH() } catch { $('kh-tb').textContent = 'Tệp này không phải bản sao lưu của sổ khách.' } o.value = '' });
+M.addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return;
+ if (b.id === 'kh-mau') b.textContent = await saoChep(mauTin()) ? 'Đã chép, dán vào tin nhắn' : 'Máy chưa cho sao chép';
+ if (b.id === 'kh-sl') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(docKH(), null, 1)], { type: 'application/json' })); a.download = `so-khach-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000) }
+ if ('xoa' in b.dataset) { if (b.textContent === 'Xóa') return b.textContent = 'Bấm lần nữa để xóa'; const id = b.closest('.khs').dataset.id; ghiKH(docKH().filter(k => k.id !== id)); $('kh-ds').innerHTML = dsKH() } });
+M.addEventListener('submit', e => { if (e.target.id !== 'kh-f') return; e.preventDefault(); const v = i => $('kh-' + i).value.trim(), kq = $('kh-kq'), sdt = v('sdt').replace(/[ .-]/g, '');
+ if (!v('ten')) return kq.textContent = 'Điền tên khách.'; if (!sdt && !v('link')) return kq.textContent = 'Điền số điện thoại hoặc link bài viết để liên hệ lại.';
+ if (sdt && !/^(0|\+84)\d{9}$/.test(sdt)) return kq.textContent = 'Số điện thoại cần đủ 10 chữ số.'; if (v('link') && !/^https?:\/\//.test(v('link'))) return kq.textContent = 'Link cần bắt đầu bằng https://';
+ const d = docKH(), cu = sdt && d.find(k => k.sdt === sdt); if (cu) return kq.textContent = `Số này đã có trong sổ: ${cu.ten}.`;
+ if (!ghiKH([{ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ten: v('ten'), sdt, ng: v('ng'), kv: v('o'), link: v('link'), nc: v('nc'), gc: v('gc'), tt: TT[0], ngay: new Date().toLocaleDateString('vi-VN') }, ...d])) return kq.textContent = 'Máy không cho lưu. Tắt chế độ duyệt riêng tư rồi thử lại.';
+ e.target.reset(); kq.textContent = ''; $('kh-them').open = false; $('kh-loc').value = ''; $('kh-tt').value = ''; $('kh-ds').innerHTML = dsKH() });
 const giaiMa = async mk => { const K = window.CHINH_SACH, tu = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), S = crypto.subtle;
  const k = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: tu(K.salt), iterations: K.n }, await S.importKey('raw', new TextEncoder().encode(mk), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
  return S.decrypt({ name: 'AES-GCM', iv: tu(K.iv) }, k, tu(K.du)).then(r => JSON.parse(new TextDecoder().decode(r)), () => null) };
@@ -167,7 +204,7 @@ M.addEventListener('submit', async e => {
  const o = $('cs-mk'), kq = $('cs-kq'), nut = e.target.querySelector('button'); nut.disabled = true; kq.textContent = 'Đang mở...';
  let r, loi = 'Mật khẩu chưa đúng, anh chị nhập lại.'; try { r = await giaiMa(o.value.trim()) } catch { loi = 'Trình duyệt này không mở được. Anh chị dùng Safari hoặc Chrome bản mới.' }
  if (!kq.isConnected) return; nut.disabled = false;
- if (r) { moCS = r; $('cs').innerHTML = veCS(); M.focus({ preventScroll: true }) } else { kq.textContent = loi; o.select() }
+ if (r) { moCS = r; $('cs').innerHTML = veNB(); M.focus({ preventScroll: true }) } else { kq.textContent = loi; o.select() }
 });
 M.addEventListener('submit', async e => {
  if (e.target.id !== 'yc') return; e.preventDefault(); const v = i => $('yc-' + i)?.value.trim() || '', kq = $('yc-kq'), nut = e.target.querySelector('button'); kq.hidden = false;
