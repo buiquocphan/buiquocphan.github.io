@@ -72,7 +72,7 @@ const TRANG = {
  'gioi-thieu': () => dau('Giới thiệu', `${C.ten}, ${C.donVi}.`) + `<section>${gioiThieu}</section>` + muc('Cách làm việc', `<ol class="buoc">${[['Nghe nhu cầu', 'Anh chị cho biết cần làm gì, lắp ở đâu, ngân sách khoảng bao nhiêu.'], ['Chọn gói', 'Tôi gợi ý gói vừa đủ dùng và báo giá theo bảng giá Viettel.'], ['Ký và lắp đặt', 'Ký hợp đồng, thanh toán qua kênh chính thức của Viettel.'], ['Hỗ trợ khi dùng', 'Cần hỏi thêm, anh chị gọi hoặc nhắn Tammi cho tôi.']].map(([t, x]) => `<li><h3>${t}</h3><p>${x}</p></li>`).join('')}</ol>`, null, 1) + lienHe,
  'lien-he': () => dau('Liên hệ', `Gọi điện, nhắn Tammi hoặc để lại nhu cầu cho ${C.ten}.`) + `<section><div class="w"><div class="lh"><div>${form()}</div>${khungTam}</div></div></section>`,
  'khach-hang': () => dau('Tìm kiếm khách hàng', 'Tìm người cần lắp mạng và lưu vào sổ trên máy này.') + `<section><div class="w" id="cs">${veKH()}</div></section>`,
- 'dang-ky': id => dau('Đăng ký tư vấn', 'Điền nhu cầu, trang soạn sẵn tin nhắn để anh chị gửi qua Tammi.') + `<section><div class="w"><div class="lh"><div>${form(id)}</div>${khungTam}</div></div></section>`
+ 'dang-ky': id => dau('Đăng ký tư vấn', C.linkGui ? `Điền nhu cầu, ${C.ten} nhận được qua mail và gọi lại.` : 'Điền nhu cầu, trang soạn sẵn tin nhắn để anh chị gửi qua Tammi.') + `<section><div class="w"><div class="lh"><div>${form(id)}</div>${khungTam}</div></div></section>`
 };
 const ngay = G.ngay.split('-').reverse().join('/');
 
@@ -115,7 +115,7 @@ function form(id) {
  <label>Anh chị là<select id="yc-la">${ops(['Cá nhân, hộ gia đình', 'Hộ kinh doanh', 'Doanh nghiệp', 'Cơ quan, trường học, trạm y tế'], nhap.la)}</select></label><label>Nhu cầu<select id="yc-viec">${ops(['Đăng ký mới', 'Gia hạn', 'Đổi hoặc nâng cấp gói', 'Nhận báo giá', 'Hỗ trợ dịch vụ đang dùng'], nhap.viec)}</select></label>
  <label>Sản phẩm quan tâm<select id="yc-nc"><option value="">Chưa rõ, cần tư vấn</option>${NHOM.map(n => { const ds = SP.filter(x => x.nhom[0] === n[0]); return ds.length ? `<optgroup label="${n[1]}">${ds.map(x => `<option value="${x.id}" ${x === s ? 'selected' : ''}>${esc(x.ten)}</option>`).join('')}</optgroup>` : '' }).join('')}</select></label><label>Gói cước<select id="yc-goi">${dsGoi(s, k ? +k : -1)}</select></label>
  <label>Gọi lại lúc<select id="yc-gio">${ops(['Lúc nào cũng được', 'Buổi sáng', 'Buổi chiều', 'Buổi tối'], nhap.gio)}</select></label>${C.linkGui ? `<label>Email (không bắt buộc)<input id="yc-email" type="email" inputmode="email" autocomplete="email" value="${esc(nhap.email || '')}"></label>` : ''}<label class="${C.linkGui ? 'ca' : ''}">Ghi chú (không bắt buộc)<input id="yc-gc"></label>
- ${C.linkGui ? `<input id="yc-web" class="an" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="ca dy"><input id="yc-dy" type="checkbox"><span>Tôi đồng ý cho ${esc(C.ten)} dùng thông tin này để liên hệ tư vấn.</span></label><button class="nut">Gửi đăng ký</button><p class="nho">Thông tin được gửi tới mail của ${esc(C.ten)}. Cần gấp, anh chị gọi <a href="${tel}">${so}</a>.</p>` : `<button class="nut">Soạn và sao chép tin nhắn</button><p class="nho">Trang không lưu và không tự gửi thông tin. Anh chị dán tin nhắn vào Tammi để gửi, hoặc gọi <a href="${tel}">${so}</a>.</p>`}<div id="yc-kq" role="status" hidden></div></form>`;
+ ${C.linkGui ? `<input id="yc-web" class="an" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="ca dy"><input id="yc-dy" type="checkbox"><span>Tôi đồng ý cho ${esc(C.ten)} dùng thông tin này để liên hệ tư vấn.</span></label><button class="nut">Gửi đăng ký</button><p class="nho">Thông tin được gửi tới mail của ${esc(C.ten)}${/formsubmit/.test(C.linkGui) ? ' qua dịch vụ FormSubmit' : ''}. Cần gấp, anh chị gọi <a href="${tel}">${so}</a>.</p>` : `<button class="nut">Soạn và sao chép tin nhắn</button><p class="nho">Trang không lưu và không tự gửi thông tin. Anh chị dán tin nhắn vào Tammi để gửi, hoặc gọi <a href="${tel}">${so}</a>.</p>`}<div id="yc-kq" role="status" hidden></div></form>`;
 }
 const saoChep = async t => { try { await navigator.clipboard.writeText(t); return true } catch { return false } };
 
@@ -148,7 +148,8 @@ M.addEventListener('input', e => { if (e.target.id === 'loc') loc(); const k = e
  if (k === 'tinh') { nhap.xa = ''; $('yc-xa').innerHTML = dsXa(nhap.tinh) }
  if (e.target.id === 'yc-nc') $('yc-goi').innerHTML = dsGoi(sp(e.target.value), -1);
 });
-// Có linkGui: gửi về mail qua Google Apps Script. Không có: soạn tin để khách dán vào Tammi.
+// Có linkGui: gửi về mail qua FormSubmit hoặc Google Apps Script, lỗi hay quá 15 giây thì chuyển sang Tammi. Không có: soạn tin để khách dán vào Tammi.
+const FS = /^https:\/\/formsubmit\.co\//.test(C.linkGui);
 let maGui = { nd: '', ma: '' };
 const b64 = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_');
 // Tìm kiếm khách hàng: nút tìm bài đăng công khai, và sổ khách lưu ngay trên máy đang dùng (không gửi đi đâu)
@@ -204,10 +205,10 @@ M.addEventListener('submit', async e => {
  const o = { ma: maGui.ma, ten: v('ten'), sdt: v('sdt'), email: v('email'), web: v('web'), muc };
  nut.disabled = true; kq.textContent = 'Đang gửi...';
  let r, chan; addEventListener('securitypolicyviolation', () => chan = 1, { once: true });
- try { r = await (await fetch(C.linkGui, { method: 'POST', body: JSON.stringify(o) })).json() } catch { await new Promise(x => setTimeout(x, 50)) }
+ try { r = await (await fetch(C.linkGui, { method: 'POST', signal: AbortSignal.timeout(15000), ...(FS ? { headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ _subject: `Khách đăng ký: ${v('ten')}, ${v('sdt')}`, _template: 'table', _captcha: 'false', _honey: v('web'), 'Họ tên': v('ten'), 'Điện thoại': v('sdt'), ...(v('email') && { email: v('email') }), ...Object.fromEntries(muc) }) } : { body: JSON.stringify(o) }) })).json(); if (FS) r = { ok: String(r.success) === 'true' } } catch { await new Promise(x => setTimeout(x, 50)) }
  if (!kq.isConnected) return; nut.disabled = false;
  if (r?.ok) { e.target.innerHTML = `<div class="ca xong" role="status" tabindex="-1" id="yc-xong"><h2>Đã gửi đăng ký</h2><p>Cảm ơn ${esc(v('ten'))}. Tôi sẽ liên hệ qua số ${esc(v('sdt'))}. Cần gấp, anh chị gọi <a href="${tel}">${so}</a>.</p></div>`; $('yc-xong').focus() }
- else if (chan) kq.innerHTML = `<b>Còn một bước: mở trang xác nhận rồi bấm Gửi đăng ký.</b><p><a class="nut" target="_blank" rel="noopener" href="${esc(C.linkGui)}#${b64(o)}">Mở trang xác nhận</a></p>`;
+ else if (chan && !FS) kq.innerHTML = `<b>Còn một bước: mở trang xác nhận rồi bấm Gửi đăng ký.</b><p><a class="nut" target="_blank" rel="noopener" href="${esc(C.linkGui)}#${b64(o)}">Mở trang xác nhận</a></p>`;
  else await quaTammi(`${esc(r?.loi || 'Chưa gửi được qua mail.')} Anh chị gửi qua Tammi giúp tôi. `);
 });
 

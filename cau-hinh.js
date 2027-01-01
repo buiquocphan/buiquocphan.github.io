@@ -1,7 +1,7 @@
 // Sửa thông tin liên hệ ở đây.
 window.CAU_HINH = {
   trang: 'https://buiquocphan.github.io/', // địa chỉ trang, dùng cho link chia sẻ
-  linkGui: '',                   // link Google Apps Script (kết thúc bằng /exec) để nhận đăng ký qua mail. Xem HUONG-DAN-MAIL.md
+  linkGui: 'https://formsubmit.co/ajax/buiquocphan.cntt@gmail.com', // nơi nhận đăng ký: FormSubmit, hoặc link Google Apps Script /exec (xem HUONG-DAN-MAIL.md). Để '' thì khách gửi qua Tammi
   ten: 'Bùi Quốc Phấn',
   donVi: 'Viettel Hà Tĩnh',
   anh: 'chan-dung.jpg',          // ảnh nhỏ ở đầu trang, vuông
