@@ -145,7 +145,7 @@ M.addEventListener('click', async e => {
  else if (b.dataset.toi) $(b.dataset.toi).scrollIntoView();
  else if (b.dataset.chep) b.textContent = await saoChep(b.dataset.chep) ? 'Đã sao chép' : b.dataset.chep;
 });
-M.addEventListener('input', e => { if (e.target.id === 'loc') loc(); const k = e.target.id?.match(/^yc-(ten|sdt|email|dc|tinh|xa|la|viec|gio)$/)?.[1]; if (k) nhap[k] = e.target.value;
+M.addEventListener('input', e => { if (e.target.id === 'cs-loc') $('cs-ds').innerHTML = dsCS(e.target.value); if (e.target.id === 'loc') loc(); const k = e.target.id?.match(/^yc-(ten|sdt|email|dc|tinh|xa|la|viec|gio)$/)?.[1]; if (k) nhap[k] = e.target.value;
  if (k === 'tinh') { nhap.xa = ''; $('yc-xa').innerHTML = dsXa(nhap.tinh) }
  if (e.target.id === 'yc-nc') $('yc-goi').innerHTML = dsGoi(sp(e.target.value), -1);
 });
@@ -154,7 +154,10 @@ let maGui = { nd: '', ma: '' };
 const b64 = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_');
 // Chính sách sản phẩm: nội dung mã hóa trong chinh-sach.js, mật khẩu đúng mới giải mã được. Tải lại trang là khóa lại.
 let moCS = null;
-const veCS = () => moCS ? `<div class="csd"><p>Cập nhật ${esc(moCS.ngay)}</p><button class="nut vien" id="cs-khoa">Khóa lại</button></div>${moCS.muc.map(m => `<details class="csm"><summary>${esc(m.ten)}</summary>${m.nd.length ? m.nd.map(x => `<p>${esc(x)}</p>`).join('') : '<p class="nho">Chưa có nội dung.</p>'}</details>`).join('')}`
+// Mỗi sản phẩm nằm ở nhóm chính của nó, không lặp lại
+const dsCS = q => NHOM.map(n => { const ds = SP.filter(s => s.nhom[0] === n[0] && bo(s.ten).includes(bo(q.trim())));
+ return ds.length ? `<h2 class="csn">${esc(n[1])}</h2>${ds.map(s => { const nd = moCS.sp[s.id] || []; return `<details class="csm"><summary><span>${esc(s.ten)}</span>${nd.length ? '' : '<small>Chưa có nội dung</small>'}</summary>${nd.map(x => `<p>${esc(x)}</p>`).join('') || '<p>Chính sách của sản phẩm này chưa được cập nhật.</p>'}<p><a href="#/san-pham/${s.id}">Xem giá và thông tin sản phẩm</a></p></details>` }).join('')}` : '' }).join('') || '<p>Không có sản phẩm nào khớp.</p>';
+const veCS = () => moCS ? `<div class="csd"><p>Cập nhật ${esc(moCS.ngay)}</p><button class="nut vien" id="cs-khoa">Khóa lại</button></div><label class="csl">Tìm sản phẩm<input id="cs-loc" type="search" autocomplete="off" placeholder="Ví dụ: hóa đơn, camera"></label><div id="cs-ds">${dsCS('')}</div>`
  : `<form id="cs-f" class="csf"><label>Mật khẩu<input id="cs-mk" type="password" autocomplete="current-password" required></label><button class="nut">Mở</button><p id="cs-kq" role="alert"></p></form>`;
 const giaiMa = async mk => { const K = window.CHINH_SACH, tu = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), S = crypto.subtle;
  const k = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: tu(K.salt), iterations: K.n }, await S.importKey('raw', new TextEncoder().encode(mk), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
