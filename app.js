@@ -71,6 +71,7 @@ const TRANG = {
  'video': () => dau('Video hướng dẫn', 'Video giới thiệu, hướng dẫn sử dụng sản phẩm Viettel trên YouTube.') + `<section><div class="w">${video()}</div></section>` + lienHe,
  'gioi-thieu': () => dau('Giới thiệu', `${C.ten}, ${C.donVi}.`) + `<section>${gioiThieu}</section>` + muc('Cách làm việc', `<ol class="buoc">${[['Nghe nhu cầu', 'Anh chị cho biết cần làm gì, lắp ở đâu, ngân sách khoảng bao nhiêu.'], ['Chọn gói', 'Tôi gợi ý gói vừa đủ dùng và báo giá theo bảng giá Viettel.'], ['Ký và lắp đặt', 'Ký hợp đồng, thanh toán qua kênh chính thức của Viettel.'], ['Hỗ trợ khi dùng', 'Cần hỏi thêm, anh chị gọi hoặc nhắn Tammi cho tôi.']].map(([t, x]) => `<li><h3>${t}</h3><p>${x}</p></li>`).join('')}</ol>`, null, 1) + lienHe,
  'lien-he': () => dau('Liên hệ', `Gọi điện, nhắn Tammi hoặc để lại nhu cầu cho ${C.ten}.`) + `<section><div class="w"><div class="lh"><div>${form()}</div>${khungTam}</div></div></section>`,
+ 'chinh-sach': () => dau('Chính sách sản phẩm', 'Mục nội bộ, cần mật khẩu để xem.') + `<section><div class="w" id="cs">${veCS()}</div></section>`,
  'dang-ky': id => dau('Đăng ký tư vấn', 'Điền nhu cầu, trang soạn sẵn tin nhắn để anh chị gửi qua Tammi.') + `<section><div class="w"><div class="lh"><div>${form(id)}</div>${khungTam}</div></div></section>`
 };
 const ngay = G.ngay.split('-').reverse().join('/');
@@ -140,6 +141,7 @@ M.addEventListener('click', async e => {
  const chon = () => b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
  if (b.parentElement.id === 'loc-n') { chon(); loc() }
  else if (b.parentElement.id === 'tab-g') { chon(); const s = sp(location.hash.split('/')[2]); veGoi(s, [...new Set(s.goi.map(g => g.tab))][b.dataset.i]) }
+ else if (b.id === 'cs-khoa') { moCS = null; $('cs').innerHTML = veCS() }
  else if (b.dataset.toi) $(b.dataset.toi).scrollIntoView();
  else if (b.dataset.chep) b.textContent = await saoChep(b.dataset.chep) ? 'Đã sao chép' : b.dataset.chep;
 });
@@ -150,8 +152,22 @@ M.addEventListener('input', e => { if (e.target.id === 'loc') loc(); const k = e
 // Có linkGui: gửi về mail qua Google Apps Script. Không có: soạn tin để khách dán vào Tammi.
 let maGui = { nd: '', ma: '' };
 const b64 = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_');
+// Chính sách sản phẩm: nội dung mã hóa trong chinh-sach.js, mật khẩu đúng mới giải mã được. Tải lại trang là khóa lại.
+let moCS = null;
+const veCS = () => moCS ? `<div class="csd"><p>Cập nhật ${esc(moCS.ngay)}</p><button class="nut vien" id="cs-khoa">Khóa lại</button></div>${moCS.muc.map(m => `<details class="csm"><summary>${esc(m.ten)}</summary>${m.nd.length ? m.nd.map(x => `<p>${esc(x)}</p>`).join('') : '<p class="nho">Chưa có nội dung.</p>'}</details>`).join('')}`
+ : `<form id="cs-f" class="csf"><label>Mật khẩu<input id="cs-mk" type="password" autocomplete="current-password" required></label><button class="nut">Mở</button><p id="cs-kq" role="alert"></p></form>`;
+const giaiMa = async mk => { const K = window.CHINH_SACH, tu = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), S = crypto.subtle;
+ const k = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: tu(K.salt), iterations: K.n }, await S.importKey('raw', new TextEncoder().encode(mk), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+ return S.decrypt({ name: 'AES-GCM', iv: tu(K.iv) }, k, tu(K.du)).then(r => JSON.parse(new TextDecoder().decode(r)), () => null) };
 M.addEventListener('submit', async e => {
- e.preventDefault(); const v = i => $('yc-' + i)?.value.trim() || '', kq = $('yc-kq'), nut = e.target.querySelector('button'); kq.hidden = false;
+ if (e.target.id !== 'cs-f') return; e.preventDefault();
+ const o = $('cs-mk'), kq = $('cs-kq'), nut = e.target.querySelector('button'); nut.disabled = true; kq.textContent = 'Đang mở...';
+ let r, loi = 'Mật khẩu chưa đúng, anh chị nhập lại.'; try { r = await giaiMa(o.value.trim()) } catch { loi = 'Trình duyệt này không mở được. Anh chị dùng Safari hoặc Chrome bản mới.' }
+ if (!kq.isConnected) return; nut.disabled = false;
+ if (r) { moCS = r; $('cs').innerHTML = veCS(); M.focus({ preventScroll: true }) } else { kq.textContent = loi; o.select() }
+});
+M.addEventListener('submit', async e => {
+ if (e.target.id !== 'yc') return; e.preventDefault(); const v = i => $('yc-' + i)?.value.trim() || '', kq = $('yc-kq'), nut = e.target.querySelector('button'); kq.hidden = false;
  const loi = (i, m) => { kq.textContent = m; $('yc-' + i).focus() };
  if (!v('ten')) return loi('ten', 'Anh chị điền họ tên.');
  if (!/^(0|\+84)\d{9}$/.test(v('sdt').replace(/[ .]/g, ''))) return loi('sdt', 'Số điện thoại cần đủ 10 chữ số, ví dụ 09xx xxx xxx.');
